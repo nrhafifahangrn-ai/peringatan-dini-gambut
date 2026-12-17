@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Petugas Lapangan — Peringatan Dini Gambut</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 14px;
+      background: #f2f5f3;
+      color: #1f2933;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+    h1 { margin: 0 0 6px; font-size: 22px; }
+    h2 { margin: 0 0 10px; font-size: 17px; }
+    .sub { margin: 0 0 12px; color: #52606d; font-size: 14px; }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .box {
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 12px;
+      background: #fafcfb;
+    }
+    .box-label { font-size: 12px; color: #52606d; }
+    .box-val { font-size: 20px; font-weight: 700; margin-top: 4px; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .risk-rendah { background: #dcfce7; color: #166534; }
+    .risk-sedang { background: #fef9c3; color: #854d0e; }
+    .risk-tinggi { background: #ffedd5; color: #9a3412; }
+    .risk-ekstrem { background: #fee2e2; color: #991b1b; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    select, button {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd2d9;
+      background: #fff;
+      font-size: 14px;
+    }
+    button.primary {
+      background: #0f766e;
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .legend { font-size: 13px; color: #52606d; }
+    .dot-line { display: inline-block; width: 12px; height: 3px; background: #0f766e; vertical-align: middle; margin-right: 4px; }
+    .dot-ma { display: inline-block; width: 12px; height: 3px; background: #2563eb; vertical-align: middle; margin-right: 4px; }
+    .dot-miss { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #dc2626; vertical-align: middle; margin-right: 4px; }
+    canvas {
+      width: 100%;
+      height: 275px;
+      display: block;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      background: #ffffff;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 320px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      background: #eef2f0;
+    }
+    .missing {
+      background: #fee2e2;
+      color: #991b1b;
+      font-weight: 600;
+    }
+    .metodologi-teks p {
+      margin: 0 0 10px;
+      font-size: 14px;
+      color: #334e68;
+    }
+    @media (max-width: 600px) {
+      h1 { font-size: 19px; }
+      body { padding: 10px; }
+      .card { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>Dashboard Petugas Lapangan</h1>
+      <p class="sub">Pemantauan harian lahan gambut Sabangau (192 hari) — konsep tampilan petugas patroli.</p>
+      <div id="ringkasan">Memuat data...</div>
+
+      <div class="grid-3">
+        <div class="box">
+          <div class="box-label">Pengamatan Terakhir (Hari ke-192)</div>
+          <div class="box-val" id="status-terakhir">-</div>
+          <div class="sub" id="detail-terakhir" style="margin:4px 0 0;">-</div>
+        </div>
+        <div class="box">
+          <div class="box-label">Tren Singkat (7 Hari Terakhir WT)</div>
+          <div class="box-val" id="tren-wt">-</div>
+          <div class="sub" id="detail-tren" style="margin:4px 0 0;">Ambang kritis PP 57/2016: -0,40 m</div>
+        </div>
+        <div class="box">
+          <div class="box-label">Status &amp; Tindakan Patroli Hari Ini</div>
+          <div class="box-val" id="aksi-awal" style="font-size:16px;">-</div>
+          <div class="sub" id="detail-aksi" style="margin:4px 0 0;">Menunggu pembacaan data...</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Proyeksi 4 Langkah Ke Depan (h = 4) &amp; Klasifikasi Risiko</h2>
+      <p class="sub">
+        Proyeksi <strong>Water Table</strong> 4 hari ke depan memakai <strong>Regresi Linier dari N = 14 titik terakhir</strong> (menangkap arah perubahan 2 minggu terakhir secara sederhana dan mudah ditafsirkan di lapangan).
+      </p>
+      <div id="hasil-proyeksi"></div>
+
+      <h3 style="margin:16px 0 6px; font-size:15px;">Aturan Klasifikasi Risiko &amp; Rekomendasi Tindakan (Transparan)</h3>
+      <p class="sub" style="margin-bottom:8px;">
+        Acuan utama: ambang kritis muka air tanah <strong>-0,40 m</strong> (PP No. 57 Tahun 2016), dikombinasikan dengan kelembapan tanah (<em>Soil Moisture</em>) dan curah hujan (<em>Rainfall</em>) pada hari tersebut:
+      </p>
+      <div class="grid-4">
+        <div class="box">
+          <span class="badge risk-rendah">Rendah</span>
+          <p class="sub" style="margin:8px 0 4px;"><strong>Aturan:</strong> WT &ge; -0,40 m</p>
+          <p class="sub" style="margin:0;"><strong>Tindakan:</strong> Lakukan patroli rutin terjadwal dan catat kondisi kanal serta vegetasi.</p>
+        </div>
+        <div class="box">
+          <span class="badge risk-sedang">Sedang</span>
+          <p class="sub" style="margin:8px 0 4px;"><strong>Aturan:</strong> -0,60 m &le; WT &lt; -0,40 m</p>
+          <p class="sub" style="margin:0;"><strong>Tindakan:</strong> Tingkatkan frekuensi pemantauan harian dan periksa tinggi muka air di sekat kanal.</p>
+        </div>
+        <div class="box">
+          <span class="badge risk-tinggi">Tinggi</span>
+          <p class="sub" style="margin:8px 0 4px;"><strong>Aturan:</strong> -0,80 m &le; WT &lt; -0,60 m atau (WT &lt; -0,40 m &amp; SM &lt; 52%)</p>
+          <p class="sub" style="margin:0;"><strong>Tindakan:</strong> Siagakan regu patroli darat di titik rawan kering dan cegah aktivitas pembukaan lahan/pembakaran.</p>
+        </div>
+        <div class="box">
+          <span class="badge risk-ekstrem">Ekstrem</span>
+          <p class="sub" style="margin:8px 0 4px;"><strong>Aturan:</strong> WT &lt; -0,80 m atau (WT &lt; -0,60 m &amp; SM &lt; 48% &amp; Rf &lt; 0,005)</p>
+          <p class="sub" style="margin:0;"><strong>Tindakan:</strong> Aktifkan patroli intensif siaga darurat, cek pompa/sekat air, dan laporkan segera ke posko pengendalian.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <h2 style="margin:0;">Grafik Deret Waktu &amp; Titik Data Hilang</h2>
+        <select id="pilih-variabel">
+          <option value="waterTable">Water Table (m)</option>
+          <option value="soilMoisture">Soil Moisture (%)</option>
+          <option value="rainfall">Rainfall</option>
+          <option value="temperature">Temperature (°C)</option>
+        </select>
+      </div>
+      <div class="legend" style="margin-bottom:8px;">
+        <span class="dot-line"></span>Data terukur
+        &nbsp;&nbsp;
+        <span class="dot-miss"></span>Titik data hilang (sensor terputus)
+      </div>
+      <canvas id="grafik-deret" width="960" height="275"></canvas>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <h2 style="margin:0;">Imputasi Data Hilang &amp; Evaluasi Akurasi</h2>
+        <button id="btn-evaluasi" class="primary" type="button">Uji Ulang 10% Data (RMSE &amp; MAPE)</button>
+      </div>
+      <p class="sub" style="margin-bottom:10px;">
+        Membandingkan <strong>Interpolasi Linier</strong> (wajib) dan <strong>Moving Average (jendela 5 hari)</strong>, lalu menguji akurasi dengan menyembunyikan acak ~10% data terukur.
+      </p>
+      <div class="legend" style="margin-bottom:8px;">
+        <span class="dot-line"></span>Interpolasi Linier
+        &nbsp;&nbsp;
+        <span class="dot-ma"></span>Moving Average
+        &nbsp;&nbsp;
+        <span class="dot-miss"></span>Titik data asli yang kosong
+      </div>
+      <canvas id="grafik-imputasi" width="960" height="260"></canvas>
+      <div id="tabel-evaluasi" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="card">
+      <h2>Tabel Data Sensor (Titik Kosong Ditandai Merah)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Hari</th>
+              <th>Temperature (°C)</th>
+              <th>Water Table (m)</th>
+              <th>Soil Moisture (%)</th>
+              <th>Rainfall</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-data"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card metodologi-teks">
+      <h2>Metodologi dan Keterbatasan</h2>
+      <p>
+        <strong>Sumber data:</strong> Aplikasi ini menggunakan dataset bersama berisi 192 pengamatan harian lahan gambut Sabangau, Kalimantan Tengah, yang mencakup variabel <em>Temperature</em>, <em>Water Table</em>, <em>Soil Moisture</em>, dan <em>Rainfall</em> dengan beberapa titik data kosong alami akibat sensor terputus. Kerangka keilmuan merujuk pada pendekatan <em>Peat Fire Risk</em> (paket R <code>peatfr</code>, Mahdiyasa et al., 2025; Taufik et al., 2022) serta konsep analisis deret waktu, interpolasi, dan evaluasi akurasi pada modul pemrosesan data/citra lingkungan.
+      </p>
+      <p>
+        <strong>Metode:</strong> Kekosongan data diimputasi di sisi klien menggunakan interpolasi linier dan rata-rata bergerak (<em>moving average</em>), kemudian dievaluasi dengan menyembunyikan sekitar 10% nilai terukur secara acak untuk menghitung RMSE dan MAPE. Proyeksi muka air tanah empat langkah ke depan (<em>h</em> = 4) dihitung memakai regresi linier sederhana dari 14 titik terakhir, lalu dipetakan ke empat kelas risiko (Rendah, Sedang, Tinggi, Ekstrem) berbasis ambang muka air tanah -0,40 m (PP No. 57 Tahun 2016) beserta kondisi kelembapan tanah dan curah hujan.
+      </p>
+      <p>
+        <strong>Asumsi dan keterbatasan:</strong> Seluruh perhitungan berjalan lokal di peramban menggunakan data sampel statis tanpa integrasi sensor waktu nyata, model cuaca/hidrologi penuh (seperti ARIMA/LSTM/GRU atau PFVI lengkap), maupun pemodelan spasial wilayah. Nilai proyeksi dan kelas risiko bersifat estimasi indikatif dari data historis sampel sehingga <strong>aplikasi ini bukan alat peringatan resmi</strong> dan tidak menggantikan keputusan otoritas, BPBD, atau petugas pengendalian kebakaran hutan dan lahan.
+      </p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
