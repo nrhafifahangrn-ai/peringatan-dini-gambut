@@ -3,9 +3,8 @@
 Aplikasi web statis untuk memantau data harian lahan gambut Sabangau, Kalimantan Tengah (192 pengamatan harian), melakukan imputasi dan evaluasi data hilang, memproyeksikan muka air tanah 4 langkah ke depan (h = 4), serta mengklasifikasikan tingkat risiko kebakaran lahan gambut.
 
 - **NIM:** H243600320 (digit terakhir `0` → konsep **Dashboard Petugas Lapangan**)
-- **URL Aplikasi (Vercel):** `[LINK_VERCEL_ANDA]`
-- **URL Repositori (GitHub Publik):** `[LINK_GITHUB_ANDA]`
-
+- **URL Aplikasi (Vercel):** `https://peringatan-dini-gambut-kappa.vercel.app`
+- **URL Repositori (GitHub Publik):** `https://github.com/nrhafifahangrn-ai/peringatan-dini-gambut`
 ---
 
 ## Konsep yang Dipilih
